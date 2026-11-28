@@ -1,6 +1,8 @@
 # TaskFlow API
 
-A portfolio-ready **TypeScript REST API** for authenticated users to manage their own tasks. This is a small, functional backend project—not a hosted production service.
+Learn how a TypeScript REST API keeps each user's tasks separate with Express, Prisma and PostgreSQL. After signing in, request `GET /api/tasks?status=TODO&page=1&limit=5` to list up to five of your unfinished tasks.
+
+[Try the walkthrough](#quick-api-walkthrough) · [Contributor guide](CONTRIBUTING.md) · [First contribution: document pagination](https://github.com/Toufiqul-27/taskflow-api/issues/1)
 
 ## Built with
 
