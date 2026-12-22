@@ -5,6 +5,17 @@ on:
 jobs:
   test-and-build:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: taskflow_ci
+          POSTGRES_DB: taskflow_test
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:taskflow_ci@localhost:5432/taskflow_test
+      JWT_SECRET: disposable-integration-test-secret-for-ci-only
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -14,3 +25,11 @@ jobs:
       - run: npm run db:generate
       - run: npm test
       - run: npm run build
+      - run: npm run db:push
+      - name: Exercise the API against PostgreSQL
+        run: |
+          node dist/server.js &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          curl --fail --retry 15 --retry-connrefused --retry-delay 1 http://localhost:4000/api/health
+          node --test integration/task-lifecycle.mjs
